@@ -44,6 +44,7 @@ float3 compute_oriented_gaussian_normal(
 
 [AutoPyBindCUDA]
 [CUDAKernel]
+[Differentiable]
 void extract_normals_kernel(
     DiffTensorView<float> means,
     DiffTensorView<float> quats,
