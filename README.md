@@ -1,5 +1,3 @@
-# Geometry-Aware-Sparse-View-3DGS-Benchmark-Slang-Rasterizer
-
 # GeoSlang-3DGS: Leakage-Free Sparse-View Evaluation & Differentiable Slang Geometry Kernels
 
 [![PyTorch](https://shields.io)](https://pytorch.org)
