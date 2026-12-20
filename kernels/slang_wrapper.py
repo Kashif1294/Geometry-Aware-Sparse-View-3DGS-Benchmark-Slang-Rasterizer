@@ -23,6 +23,37 @@ _ensure_cuda_home()
 import slangtorch
 import torch
 
+
+def _upgrade_slangtorch_cxx_standard() -> None:
+  """slangtorch 1.3.22 forces C++17, but current PyTorch headers require C++20."""
+  import slangtorch.slangtorch as slangtorch_impl
+
+  original_jit_compile = slangtorch_impl.jit_compile
+
+  def _upgrade_flags(flags):
+    if not flags:
+      return flags
+    upgraded = []
+    for flag in flags:
+      upgraded.append(
+          flag.replace("-std=c++17", "-std=c++20")
+          .replace("--std=c++17", "--std=c++20")
+          .replace("/std:c++17", "/std:c++20")
+      )
+    return upgraded
+
+  def jit_compile_with_cxx20(*args, **kwargs):
+    if "extra_cflags" in kwargs:
+      kwargs["extra_cflags"] = _upgrade_flags(kwargs.get("extra_cflags"))
+    if "extra_cuda_cflags" in kwargs:
+      kwargs["extra_cuda_cflags"] = _upgrade_flags(kwargs.get("extra_cuda_cflags"))
+    return original_jit_compile(*args, **kwargs)
+
+  slangtorch_impl.jit_compile = jit_compile_with_cxx20
+
+
+_upgrade_slangtorch_cxx_standard()
+
 # Load and JIT-compile the Slang shader once at import time
 _SHADER_PATH = Path(__file__).parent / "geo_projection.slang"
 _slang_module = slangtorch.loadModule(str(_SHADER_PATH))
