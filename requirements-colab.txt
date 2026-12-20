@@ -1,0 +1,9 @@
+# Keep Colab's preinstalled CUDA PyTorch. Do not reinstall torch here.
+ninja
+gsplat
+slangtorch
+lpips
+scipy
+PyYAML
+opencv-python-headless
+Pillow

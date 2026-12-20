@@ -1,13 +1,25 @@
 import os
 from pathlib import Path
 
-# Ensure CUDA_HOME is visible to PyTorch's JIT compiler on Windows
-if "CUDA_HOME" not in os.environ and os.path.exists(
-    r"C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v11.8"
-):
-  os.environ["CUDA_HOME"] = (
-      r"C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v11.8"
-)
+
+def _ensure_cuda_home() -> None:
+  """Point PyTorch JIT at a CUDA toolkit on Windows, Linux, or Colab."""
+  if os.environ.get("CUDA_HOME") or os.environ.get("CUDA_PATH"):
+    return
+  candidates = [
+      r"C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v11.8",
+      "/usr/local/cuda",
+      "/usr/local/cuda-13",
+      "/usr/local/cuda-12",
+  ]
+  for path in candidates:
+    if os.path.exists(path):
+      os.environ["CUDA_HOME"] = path
+      os.environ.setdefault("CUDA_PATH", path)
+      return
+
+
+_ensure_cuda_home()
 import slangtorch
 import torch
 

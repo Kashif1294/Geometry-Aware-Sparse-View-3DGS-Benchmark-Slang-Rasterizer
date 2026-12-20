@@ -2,6 +2,7 @@
 
 [![PyTorch](https://shields.io)](https://pytorch.org)
 [![Slang](https://shields.io)](https://shader-slang.org)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Kashif1294/Geometry-Aware-Sparse-View-3DGS-Benchmark-Slang-Rasterizer/blob/main/notebooks/GeoSlang_Colab.ipynb)
 [![License: MIT](https://shields.io)](https://opensource.org)
 
 > **TL;DR:** Standard N-th frame train/test splits in 3D Gaussian Splatting suffer from camera frustum overlap, which can hide geometric overfitting ("floaters"). This repository adds a **frustum-aware view splitting protocol** and **Slang differentiable shaders** for surface-aligned Gaussian geometry regularization.
@@ -29,7 +30,7 @@ $$\mathcal{L}_{\text{geo}} = \lambda_n \left(1 - \hat{\mathbf{N}} \cdot \frac{\n
 
 ## Benchmark Results
 
-Full-resolution Mip-NeRF 360 / Tanks and Temples numbers are **not reported yet**. The table below is reserved for measured results after dataset training on a larger GPU.
+Full-resolution Mip-NeRF 360 / Tanks and Temples numbers are **not reported yet**. The table below is reserved for measured results after dataset training on a Colab or workstation GPU.
 
 | Method | Split Protocol | PSNR ↑ | SSIM ↑ | LPIPS ↓ | Depth MAE ↓ | Render FPS ↑ |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
@@ -37,34 +38,39 @@ Full-resolution Mip-NeRF 360 / Tanks and Temples numbers are **not reported yet*
 | Vanilla 3DGS (`gsplat`) | **Frustum-disjoint** | — | — | — | — | — |
 | **GeoSlang-3DGS (Ours)** | **Frustum-disjoint** | — | — | — | — | — |
 
-Local development uses a 2 GB MX450, so the default configs train a synthetic orbit scene at `256x256` with at most 5k–8k Gaussians. Those runs are integration checks, not paper-scale benchmarks.
+Default configs start with a synthetic orbit scene so the first GPU run does not need a downloaded dataset.
 
 ---
 
-## Setup
+## Run on Google Colab
 
-Windows notes for this repo:
-- CUDA toolkit 11.8
-- Visual Studio 2022 with MSVC `14.34` (`vcvars64.bat -vcvars_ver=14.34`)
-- CUDA-enabled PyTorch matching the local toolkit
+This is the recommended path. The Slang and `gsplat` kernels need a CUDA GPU, and Colab already provides one.
+
+1. Push this repository to GitHub if the Colab notebook is not on `main` yet.
+2. Open [`notebooks/GeoSlang_Colab.ipynb`](notebooks/GeoSlang_Colab.ipynb) in Colab, or use the badge above.
+3. Set **Runtime → Change runtime type → T4 GPU**.
+4. Run the cells in order: GPU check, clone, install, Slang gradient test, synthetic train, eval.
+
+Colab already ships CUDA PyTorch. The notebook installs only `requirements-colab.txt` and does **not** reinstall `torch`.
+
+The notebook clones:
+
+```text
+https://github.com/Kashif1294/Geometry-Aware-Sparse-View-3DGS-Benchmark-Slang-Rasterizer.git
+```
+
+---
+
+## Local setup (optional)
+
+Use a local GPU only if it has enough VRAM and a working CUDA toolchain.
 
 ```bash
-# 1. Setup environment
 conda env create -f environment.yml
 conda activate geoslang
-
-# If conda is not used:
-pip install torch==2.7.1+cu118 torchvision==0.22.1+cu118 --index-url https://download.pytorch.org/whl/cu118
-pip install -r requirements.txt
 ```
 
-On Windows, compile/load the Slang kernel from a VS developer shell:
-
-```bat
-call "C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Auxiliary\Build\vcvars64.bat" -vcvars_ver=14.34
-set CUDA_HOME=C:\Program Files\NVIDIA GPU Computing Toolkit\CUDA\v11.8
-python kernels/slang_wrapper.py
-```
+On Windows, compile/load the Slang kernel from a VS developer shell with MSVC `14.34` and CUDA 11.8. Prefer Colab if that local stack is incomplete.
 
 ---
 
@@ -74,14 +80,14 @@ python kernels/slang_wrapper.py
 # Leakage-aware sparse split for a COLMAP / Nerfstudio scene
 python data/view_splitter.py --scene_dir ./datasets/tandt/truck --n_train 24 --min_baseline 0.5
 
-# Local synthetic sanity train (fits a 2 GB GPU)
+# Synthetic sanity train
 python train.py --config configs/slang_geo_sparse.yaml --synthetic --iterations 200
 
 # Train with Slang geometric kernels on a real scene
-python train.py --config configs/slang_geo_sparse.yaml --data_dir ./datasets/tandt/truck
+python train.py --config configs/colab_slang_geo.yaml --data_dir ./datasets/tandt/truck
 
 # Evaluate a checkpoint
-python eval_benchmark.py --ckpt outputs/slang_geo_sparse/ckpt.pt --save_renders
+python eval_benchmark.py --ckpt outputs/colab_slang_geo/ckpt.pt --save_renders
 ```
 
 `--synthetic` defaults to true when no `--data_dir` is given, so a first run does not require a downloaded dataset.

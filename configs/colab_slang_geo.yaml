@@ -1,0 +1,15 @@
+iterations: 500
+synthetic: true
+data_dir: null
+split: frustum
+n_train: 12
+min_dist: 0.12
+min_baseline: 0.0
+use_slang_geo: true
+lambda_normal: 0.05
+lambda_scale: 0.01
+max_gaussians: 20000
+image_max_side: 512
+n_synth_views: 24
+output_dir: outputs/colab_slang_geo
+log_every: 50
