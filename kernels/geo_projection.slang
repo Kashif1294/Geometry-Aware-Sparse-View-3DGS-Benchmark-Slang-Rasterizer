@@ -1,5 +1,4 @@
 // kernels/geo_projection.slang
-import slangpy;
 
 // Convert unit quaternion (w, x, y, z) to 3x3 rotation matrix
 [Differentiable]
