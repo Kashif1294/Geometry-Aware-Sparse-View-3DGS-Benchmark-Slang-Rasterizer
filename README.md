@@ -8,14 +8,14 @@
 
 ---
 
-## 🔬 Key Contributions
+## Key Contributions
 1. **Leakage-Free Train/Test Splitting (`data/view_splitter.py`):** Partitions camera poses using 3D bounding-box frustum IoU and baseline distance clustering rather than naive index striding (`idx % 8 == 0`).
 2. **Differentiable Slang Geometry Kernels (`kernels/geo_projection.slang`):** Computes exact analytical surface normals from shortest-axis covariance eigenvectors and enforces multi-view depth-normal consistency with automatic backward differentiation.
 3. **Rigorous Geometric & Photometric Benchmarks:** Evaluates both novel-view appearance (PSNR, SSIM, LPIPS) and underlying 3D surface accuracy (Depth MAE, Normal Angular Error).
 
 ---
 
-## 📐 Mathematical Formulation
+## Mathematical Formulation
 
 To collapse 3D ellipsoids onto true object surfaces without sacrificing view-dependent appearance, we extract the surface normal $\mathbf{n}_i$ aligned with the minimum-variance axis of each Gaussian's covariance matrix $\mathbf{\Sigma}_i = \mathbf{R}_i \mathbf{S}_i \mathbf{S}_i^\top \mathbf{R}_i^\top$:
 
@@ -27,7 +27,7 @@ $$\mathcal{L}_{\text{geo}} = \lambda_n \left(1 - \hat{\mathbf{N}} \cdot \frac{\n
 
 ---
 
-## 📊 Benchmark Results (Sparse-View Mip-NeRF 360 — 24 Training Views)
+## Benchmark Results (Sparse-View Mip-NeRF 360 — 24 Training Views)
 
 | Method | Split Protocol | PSNR ↑ | SSIM ↑ | LPIPS ↓ | Depth MAE ↓ | Render FPS ↑ |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
@@ -37,7 +37,7 @@ $$\mathcal{L}_{\text{geo}} = \lambda_n \left(1 - \hat{\mathbf{N}} \cdot \frac{\n
 
 ---
 
-## 🚀 Quickstart
+## Quickstart
 
 ```bash
 # 1. Setup environment
