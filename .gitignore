@@ -1,0 +1,23 @@
+# Slang & CUDA JIT build caches
+.slangtorch_cache/
+**/.slangtorch_cache/
+*.pyd
+*.so
+*.dll
+*.exp
+*.lib
+build/
+
+# Python & environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Local Windows helpers, datasets, and agent notes
+run_test.bat
+CONTEXT.txt
+datasets/
+outputs/
+*.pt
+*.pth

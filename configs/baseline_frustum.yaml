@@ -1,0 +1,13 @@
+iterations: 200
+synthetic: true
+data_dir: null
+split: frustum
+n_train: 8
+min_dist: 0.12
+min_baseline: 0.0
+use_slang_geo: false
+max_gaussians: 5000
+image_max_side: 256
+n_synth_views: 16
+output_dir: outputs/baseline_frustum
+log_every: 50
